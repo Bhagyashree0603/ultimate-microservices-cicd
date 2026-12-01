@@ -1,0 +1,55 @@
+services:
+  api-gateway:
+    build: ./backend/api-gateway
+    ports:
+      - "4201:4200"
+    environment:
+      PORT: 4200
+      AUTH_SERVICE_URL: http://auth-service:4101
+      PRODUCT_SERVICE_URL: http://product-service:4102
+      ORDER_SERVICE_URL: http://order-service:4103
+      PAYMENT_SERVICE_URL: http://payment-service:4104
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+      - payment-service
+    restart: unless-stopped
+
+  auth-service:
+    build: ./backend/auth-service
+    environment:
+      PORT: 4101
+    restart: unless-stopped
+
+  product-service:
+    build: ./backend/product-service
+    environment:
+      PORT: 4102
+      DB_HOST: host.docker.internal
+      DB_PORT: 5433
+      DB_USER: appuser
+      DB_PASSWORD: "MicroDB@2026"
+      DB_NAME: microservices_db
+    restart: unless-stopped
+
+  order-service:
+    build: ./backend/order-service
+    environment:
+      PORT: 4103
+      PRODUCT_SERVICE_URL: http://product-service:4102
+      DB_HOST: host.docker.internal
+      DB_PORT: 5433
+      DB_USER: appuser
+      DB_PASSWORD: "MicroDB@2026"
+      DB_NAME: microservices_db
+    depends_on:
+      - product-service
+    restart: unless-stopped
+
+  payment-service:
+    build: ./backend/payment-service
+    environment:
+      PORT: 4104
+    restart: unless-stopped
+
