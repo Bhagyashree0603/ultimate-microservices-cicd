@@ -1,0 +1,54 @@
+namespace: microservices
+imageRegistry: 235864148652.dkr.ecr.ap-south-1.amazonaws.com
+
+services:
+  api-gateway:
+    port: 4200
+    servicePort: 80
+    type: LoadBalancer
+    env:
+      PORT: "4200"
+      AUTH_SERVICE_URL: http://auth-service:4101
+      PRODUCT_SERVICE_URL: http://product-service:4102
+      ORDER_SERVICE_URL: http://order-service:4103
+      PAYMENT_SERVICE_URL: http://payment-service:4104
+
+  auth-service:
+    port: 4101
+    servicePort: 4101
+    type: ClusterIP
+    env:
+      PORT: "4101"
+
+  product-service:
+    port: 4102
+    servicePort: 4102
+    type: ClusterIP
+    env:
+      PORT: "4102"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: appuser
+      DB_NAME: microservices_db
+
+  order-service:
+    port: 4103
+    servicePort: 4103
+    type: ClusterIP
+    env:
+      PORT: "4103"
+      PRODUCT_SERVICE_URL: http://product-service:4102
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: appuser
+      DB_NAME: microservices_db
+
+  payment-service:
+    port: 4104
+    servicePort: 4104
+    type: ClusterIP
+    env:
+      PORT: "4104"
+
+postgres:
+  enabled: false
